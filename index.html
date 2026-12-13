@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Patient 360 – Feedback Survey</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--red:#be1220;--red2:#8f0d18;--line:#e4e7ee;--muted:#667085}*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;color:#1a2033;font-family:"Segoe UI",system-ui,Arial,sans-serif;line-height:1.5}
+.hero{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;padding:32px 18px 54px}.w{max-width:760px;margin:auto}
+.hero small{letter-spacing:.12em;font-weight:700;color:#ffd24a;font-size:12px}.hero h1{margin:6px 0 8px;font-size:clamp(24px,5vw,32px)}
+main{max-width:760px;margin:-32px auto 40px;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+h2{font-size:16px;margin:0 0 4px}.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+.sc{display:flex;flex-wrap:wrap;gap:6px}.sc button{min-width:40px;height:40px;border:1px solid var(--line);background:#f9fafc;border-radius:10px;font:600 15px inherit;cursor:pointer}
+.sc button.on{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.row:first-of-type{border-top:0}.row span{flex:1 1 250px;font-size:14.5px}
+textarea,input,select{width:100%;border:1px solid var(--line);background:#f9fafc;border-radius:10px;padding:10px;font:inherit;font-size:14.5px}textarea{min-height:80px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.g{grid-template-columns:1fr}}
+.btn{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:0;border-radius:12px;padding:13px;font:700 16px inherit;cursor:pointer;width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+.ok{background:#e8f7f0;color:#12805c;border-radius:12px;padding:16px;font-weight:600;text-align:center}.note{color:var(--muted);font-size:12.5px}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+</style></head><body>
+<div class="hero"><div class="w"><small>AL MOKHTABAR · IDH FAMILY</small><h1>Patient 360 – Feedback Survey</h1><div>Try the AI-driven results service, then tell us what works and what to improve. About 3 minutes.</div></div></div>
+<main>
+<div id="f">
+<div class="card"><h2>1. How likely are you to recommend Patient 360 to a colleague or patient? *</h2><p class="hint">0 = Not likely at all · 10 = Extremely likely</p>
+<div class="sc" data-k="nps" data-from="0" data-to="10"></div><div class="ends"><span>Not likely</span><span>Extremely likely</span></div></div>
+<div class="card"><h2>2. Rate each part of the experience</h2><p class="hint">1 = Poor · 5 = Excellent</p><div id="rat"></div></div>
+<div class="card"><h2>3. Your comments</h2>
+<label for="wrong">Did you see any data that looked wrong or confusing?</label><textarea id="wrong" placeholder="Which screen / test, and what looked wrong"></textarea>
+<label for="improve">What should we improve or add?</label><textarea id="improve" placeholder="Features, wording, design, speed…"></textarea>
+<div class="g"><div><label for="role">Your role</label><select id="role"><option value="">Select…</option><option>Lab / branch staff</option><option>Customer service</option><option>Management</option><option>IT / digital</option><option>Medical / clinical</option><option>Other</option></select></div>
+<div><label for="who">Name or branch (optional)</label><input id="who" maxlength="80"></div></div>
+<div class="hp"><input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div></div>
+<div class="card"><button class="btn" id="go" disabled>Submit feedback</button><p class="note" id="msg">Question 1 and “Overall experience” are required.</p></div>
+</div>
+<div id="t" class="card" style="display:none"><div class="ok">Thank you! Your feedback has been recorded.</div></div>
+</main>
+<script>
+// >>> PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (ends with /exec)
+const APPS_SCRIPT_URL = "PASTE_APPS_SCRIPT_EXEC_URL_HERE";
+
+const ITEMS=[["overall","Overall experience *"],["login","Ease of sign-in (SMS link + OTP)"],["clarity","Clarity of results, ranges and trend graphs"],["alerts","Visibility of critical alerts"],["ai","Usefulness of AI explanation and summary"],["recs","Relevance of recommended tests and packages"],["lang","Arabic / English support and layout"],["speed","Speed and stability"]];
+const $=id=>document.getElementById(id),S={};
+ITEMS.forEach(([k,t])=>{const r=document.createElement("div");r.className="row";const s=document.createElement("span");s.textContent=t;const d=document.createElement("div");d.className="sc";d.dataset.k=k;d.dataset.from=1;d.dataset.to=5;r.append(s,d);$("rat").appendChild(r)});
+document.querySelectorAll(".sc").forEach(el=>{const k=el.dataset.k;for(let i=+el.dataset.from;i<=+el.dataset.to;i++){const b=document.createElement("button");b.type="button";b.textContent=i;b.onclick=()=>{S[k]=i;[...el.children].forEach(c=>c.classList.toggle("on",+c.textContent===i));$("go").disabled=!(S.nps!==undefined&&S.overall)};el.appendChild(b)}});
+$("go").onclick=async()=>{
+  const b=$("go");b.disabled=true;b.textContent="Saving…";
+  const d={...S,wrong:$("wrong").value,improve:$("improve").value,role:$("role").value,who:$("who").value,hp:$("hp").value};
+  try{
+    await fetch(APPS_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});
+    $("f").style.display="none";$("t").style.display="block";scrollTo(0,0);
+  }catch(e){b.disabled=false;b.textContent="Submit feedback";$("msg").textContent="Could not send – check your connection and try again."}
+};
+</script></body></html>
