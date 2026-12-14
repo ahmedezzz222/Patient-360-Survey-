@@ -100,7 +100,6 @@ svg text{font:11px Roboto,"Segoe UI",sans-serif;fill:var(--muted)}
 const APPS_SCRIPT_URL = "PASTE_APPS_SCRIPT_EXEC_URL_HERE";
 
 const ITEMS=[["overall","Overall experience"],["login","Ease of sign-in (SMS link + OTP)"],["clarity","Clarity of results, ranges and trend graphs"],["alerts","Visibility of critical alerts"],["ai","Usefulness of AI explanation and summary"],["recs","Relevance of recommended tests and packages"],["lang","Arabic / English support and layout"],["speed","Speed and stability"]];
-const ROLES=["Lab / branch staff","Customer service","Management","IT / digital","Medical / clinical","Other"];
 const RL={all:"all time",today:"today",d7:"the last 7 days",d30:"the last 30 days"};
 const $=id=>document.getElementById(id);
 let ROWS=[],RANGE="all",SAMPLE=false,C={},LAST=null;
@@ -187,7 +186,7 @@ const TIPS={
   nps:()=>["Net Promoter Score","From question 1 (0–10). % promoters (9–10) minus % detractors (0–6). Passives (7–8) count toward the total only. Range −100 to +100. Green from +50, orange 0 to +49, red below 0.",C.N.n?`${pct(C.N.p,C.N.n)}% promoters − ${pct(C.N.d,C.N.n)}% detractors = ${signed(C.N.score)} (from ${fmt(C.N.n)} answers).`:"No answers in this period."],
   overall:()=>["Overall experience","Average of the required “Overall experience” rating, 1 = Poor to 5 = Excellent, across submissions in the selected period.",C.ovN?`Average ${C.ovA.toFixed(2)} from ${fmt(C.ovN)} ratings.`:"No ratings in this period."],
   comments:()=>["With comments","Submissions where at least one comment box (“data that looked wrong” or “what to improve”) was filled in. The comment text itself stays in the Google Sheet.",C.F.length?`${fmt(C.cm)} of ${fmt(C.F.length)} submissions (${pct(C.cm,C.F.length)}%).`:"No submissions in this period."],
-  daily:()=>{const D=daily(),pk=D.reduce((a,b)=>b.n>a.n?b:a,D[0]),tot=D.reduce((s,x)=>s+x.n,0);return["Submissions per day","Submissions saved each day over the last 30 days, including today so far (dark red bar). Days are by this computer's clock. Not affected by the period filter.",`${fmt(tot)} in 30 days, ${(tot/30).toFixed(1)} a day on average. Busiest: ${dl(pk.d)} with ${pk.n}.`]},
+  daily:()=>{const D=daily(),pk=D.reduce((a,b)=>b.n>a.n?b:a,D[0]),tot=D.reduce((s,x)=>s+x.n,0);return["Submissions per day","Submissions saved each day over the last 30 days, including today so far (dark red bar). Days are by this computer's clock. Not affected by the period filter.",tot?`${fmt(tot)} in 30 days, ${(tot/30).toFixed(1)} a day on average. Busiest: ${dl(pk.d)} with ${pk.n}.`:"No submissions in the last 30 days."]},
   mix:()=>["Recommend (question 1)","Answers to “How likely are you to recommend Patient 360?” grouped as detractors (0–6), passives (7–8) and promoters (9–10). The big number is the NPS: % promoters minus % detractors.",C.N.n?`${fmt(C.N.d)} detractors, ${fmt(C.N.pa)} passives, ${fmt(C.N.p)} promoters in ${RL[RANGE]}.`:"No answers in this period."],
   items:()=>{const S=(C.items||[]).filter(s=>s.a!=null).sort((a,b)=>b.a-a.a);return["Average rating per part","Average 1–5 score for each part of the experience in section 2. Only people who rated that part are counted (n); skipped parts are left out. Bar colour: green 4 or more, orange 3 to 3.99, red below 3.",S.length?`Highest: ${S[0].l} (${f1(S[0].a)}). Lowest: ${S[S.length-1].l} (${f1(S[S.length-1].a)}).`:"No ratings in this period."]},
   roles:()=>["By role","Submissions grouped by the role chosen in section 3. “Not given” means the role was left blank. Share is the role's percentage of all submissions in the period.",C.roles&&C.roles.length?`Most answers from ${C.roles[0][0]}: ${fmt(C.roles[0][1].length)} (${pct(C.roles[0][1].length,C.F.length)}%).`:"No submissions in this period."],
@@ -210,23 +209,14 @@ document.addEventListener("focusout",()=>tip.style.display="none");
 document.addEventListener("scroll",()=>tip.style.display="none",true);
 
 // ---------- data ----------
-function sample(){ // demo data shown until APPS_SCRIPT_URL is set
-  let s=360;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,out=[],t0=day0();
-  for(let i=29;i>=0;i--){const n=Math.floor(rnd()*(i<10?9:6));for(let j=0;j<n;j++){
-    const t=addD(t0,-i);t.setHours(8+Math.floor(rnd()*11),Math.floor(rnd()*60));if(t>new Date())continue;
-    const q=rnd(),nps=q<.18?Math.floor(rnd()*7):q<.45?7+Math.floor(rnd()*2):9+Math.floor(rnd()*2),base=nps>=9?4.3:nps>=7?3.6:2.6;
-    const a=[t.toISOString(),nps];ITEMS.forEach(([k],ix)=>a.push(ix&&rnd()<.15?null:Math.max(1,Math.min(5,Math.round(base+(rnd()-.5)*2)))));
-    a.push(rnd()<.12?"":ROLES[Math.floor(rnd()*ROLES.length)],rnd()<.35?1:0);out.push(a)}}
-  return out.map(rowOf);
-}
 const status=t=>$("status").textContent=t;
-function stamp(){status((SAMPLE?"Sample data · ":"Updated ")+LAST.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}
+function stamp(){status(SAMPLE?"Not connected":"Updated "+LAST.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}
 function showKey(msg){$("dash").style.display="none";$("keybox").style.display="block";$("keyerr").textContent=msg||"";$("forget").style.display="none";$("keyin").focus()}
 
 async function load(){
   if(!/^https:\/\/script\.google\.com\//.test(APPS_SCRIPT_URL)){
-    SAMPLE=true;ROWS=sample();LAST=new Date();
-    const b=$("banner");b.style.display="block";b.innerHTML="<b>Sample data.</b> These numbers are made up so you can see the layout. Paste your Apps Script web app URL into <code>APPS_SCRIPT_URL</code> in admin.html to show real submissions.";
+    SAMPLE=true;ROWS=[];LAST=new Date();
+    const b=$("banner");b.style.display="block";b.innerHTML="<b>Not connected yet.</b> Survey answers are not being saved anywhere, so every count is 0. Once the Google Apps Script web app URL is added to the survey and this page, submissions will appear here.";
     $("dash").style.display="block";render();stamp();return;
   }
   const key=localStorage.getItem("p360AdminKey");if(!key){showKey();return}
