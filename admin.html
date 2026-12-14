@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Patient 360 – Survey Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#BF1E2E;--red2:#931723;--org:#FF912B;--ink:#2B2B2E;--muted:#667085;--line:#e4e7ee;--bg:#f6f7fb;--det:#d92d20;--pas:#f79009;--pro:#12a150}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Roboto,"Segoe UI",system-ui,Arial,sans-serif}
+h1,h2,.num,.logo{font-family:Oswald,"Segoe UI",system-ui,sans-serif}
+header{background:#fff;border-bottom:3px solid var(--red)}
+.w{max-width:1180px;margin:auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;color:var(--ink)}
+.logo b{background:var(--red);color:#fff;padding:1px 8px;border-radius:4px;letter-spacing:.04em}
+.top h1{font-size:20px;margin:0 0 0 6px;font-weight:500;color:var(--muted)}
+.sp{flex:1}
+.status{color:var(--muted);font-size:12.5px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:500 13px Roboto,"Segoe UI",sans-serif;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;width:100%;padding:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 12px;font:500 13px Roboto,"Segoe UI",sans-serif;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--red);color:#fff}
+main{padding:18px 0 40px}
+.banner{background:#fff4e5;border:1px solid #fbc98a;color:#93370d;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.k .lbl{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.k .num{font-size:30px;font-weight:600;line-height:1.2;margin-top:4px}
+.k .sub{font-size:12px;color:var(--muted)}
+.k.main{border-top:3px solid var(--red)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+h2{font-size:16px;font-weight:500;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+h2 small{font:400 12px Roboto,sans-serif;color:var(--muted)}
+.i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid #c5cad6;color:var(--muted);font:italic 700 10px/1 Georgia,serif;cursor:help;flex:none;user-select:none}
+.i:hover,.i:focus{border-color:var(--red);color:var(--red);outline:none}
+#tip{position:fixed;z-index:50;max-width:300px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 10px 28px rgba(0,0,0,.14);pointer-events:none;display:none}
+#tip b{display:block;margin-bottom:3px;font-size:13px}#tip .now{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--red2)}
+.npsbar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0 12px;background:#f0f1f5}
+.npsbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:0;overflow:hidden}
+.leg{display:grid;gap:7px;font-size:13px}.leg div{display:flex;align-items:center;gap:8px}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}.leg .n{margin-left:auto;font-weight:700}
+.big{font:600 42px/1 Oswald,sans-serif;margin:4px 0 2px}
+.it{display:grid;grid-template-columns:minmax(150px,1.2fr) 2fr 70px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.it:first-child{border-top:0}
+.track{height:10px;background:#f0f1f5;border-radius:6px;overflow:hidden}.track div{height:100%;border-radius:6px}
+.it .v{font-weight:700;text-align:right}.it .v small{font-weight:400;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 4px;border-top:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:12.5px;border-top:0}td.r,th.r{text-align:right}
+th span{display:inline-flex;align-items:center;gap:5px}
+.keybox{max-width:400px;margin:50px auto}.keybox input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin:10px 0}
+.err{color:var(--det);font-size:13px;min-height:18px}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+svg text{font:11px Roboto,"Segoe UI",sans-serif;fill:var(--muted)}
+</style></head><body>
+<header><div class="w top">
+  <div class="logo"><b>IDH</b>Patient 360</div><h1>Survey control</h1>
+  <div class="sp"></div>
+  <div class="seg" id="range"><button data-r="today">Today</button><button data-r="d7">7 days</button><button data-r="d30">30 days</button><button data-r="all" class="on">All time</button></div>
+  <span class="i" tabindex="0" data-k="range">i</span>
+  <span class="status" id="status"></span>
+  <button class="btn" id="refresh">Refresh</button>
+  <button class="btn" id="forget" style="display:none">Forget key</button>
+</div></header>
+<main class="w">
+<div class="banner" id="banner" style="display:none"></div>
+
+<div class="card keybox" id="keybox" style="display:none">
+  <h2>Enter admin key</h2>
+  <div class="status">The key set as ADMIN_KEY in the Apps Script project. It is kept in this browser only.</div>
+  <form id="keyform"><input id="keyin" type="password" autocomplete="current-password" placeholder="Admin key"><div class="err" id="keyerr"></div><button class="btn pri">Open dashboard</button></form>
+</div>
+
+<div id="dash" style="display:none">
+<div class="kpis">
+  <div class="card k main"><div class="lbl">Submissions <span class="i" tabindex="0" data-k="total">i</span></div><div class="num" id="kTotal">–</div><div class="sub" id="sTotal"></div></div>
+  <div class="card k"><div class="lbl">Today <span class="i" tabindex="0" data-k="today">i</span></div><div class="num" id="kToday">–</div><div class="sub" id="sToday"></div></div>
+  <div class="card k"><div class="lbl">Last 7 days <span class="i" tabindex="0" data-k="week">i</span></div><div class="num" id="kWeek">–</div><div class="sub" id="sWeek"></div></div>
+  <div class="card k"><div class="lbl">NPS <span class="i" tabindex="0" data-k="nps">i</span></div><div class="num" id="kNps">–</div><div class="sub" id="sNps"></div></div>
+  <div class="card k"><div class="lbl">Overall experience <span class="i" tabindex="0" data-k="overall">i</span></div><div class="num" id="kOverall">–</div><div class="sub" id="sOverall"></div></div>
+  <div class="card k"><div class="lbl">With comments <span class="i" tabindex="0" data-k="comments">i</span></div><div class="num" id="kCom">–</div><div class="sub" id="sCom"></div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Submissions per day <small>last 30 days</small><span class="i" tabindex="0" data-k="daily">i</span></h2><div id="daily"></div></div>
+  <div class="card"><h2>Recommend (question 1) <span class="i" tabindex="0" data-k="mix">i</span></h2><div id="mix"></div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Average rating per part <small>1 = Poor · 5 = Excellent</small><span class="i" tabindex="0" data-k="items">i</span></h2><div id="items"></div></div>
+  <div class="card"><h2>By role <span class="i" tabindex="0" data-k="roles">i</span></h2><div id="roles"></div></div>
+</div>
+</div>
+</main>
+<div id="tip"></div>
+<script>
+// >>> PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (same one as in index.html, ends with /exec)
+const APPS_SCRIPT_URL = "PASTE_APPS_SCRIPT_EXEC_URL_HERE";
+
+const ITEMS=[["overall","Overall experience"],["login","Ease of sign-in (SMS link + OTP)"],["clarity","Clarity of results, ranges and trend graphs"],["alerts","Visibility of critical alerts"],["ai","Usefulness of AI explanation and summary"],["recs","Relevance of recommended tests and packages"],["lang","Arabic / English support and layout"],["speed","Speed and stability"]];
+const ROLES=["Lab / branch staff","Customer service","Management","IT / digital","Medical / clinical","Other"];
+const RL={all:"all time",today:"today",d7:"the last 7 days",d30:"the last 30 days"};
+const $=id=>document.getElementById(id);
+let ROWS=[],RANGE="all",SAMPLE=false,C={},LAST=null;
+
+const day0=(d=new Date())=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const between=(r,a,b)=>r.t>=a&&r.t<b;
+const fmt=n=>n.toLocaleString("en-US");
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const f1=x=>x==null?"–":x.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dl=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const signed=n=>n==null?"–":(n>0?"+":"")+n;
+const rowOf=a=>{const o={t:new Date(a[0]),nps:a[1]};ITEMS.forEach(([k],i)=>o[k]=a[2+i]);o.role=a[10]||"";o.c=!!a[11];return o};
+
+function rangeStart(){const t0=day0();return RANGE==="today"?t0:RANGE==="d7"?addD(t0,-6):RANGE==="d30"?addD(t0,-29):new Date(0)}
+function npsOf(F){const v=F.map(r=>r.nps).filter(x=>x!=null),n=v.length,d=v.filter(x=>x<=6).length,p=v.filter(x=>x>=9).length;return{n,d,p,pa:n-d-p,score:n?Math.round((p-d)*100/n):null}}
+
+// ---------- rendering ----------
+function render(){
+  const F=ROWS.filter(r=>r.t>=rangeStart()),t0=day0();
+  const today=ROWS.filter(r=>r.t>=t0).length,yest=ROWS.filter(r=>between(r,addD(t0,-1),t0)).length;
+  const wk=ROWS.filter(r=>r.t>=addD(t0,-6)).length,pwk=ROWS.filter(r=>between(r,addD(t0,-13),addD(t0,-6))).length;
+  const N=npsOf(F),ov=F.map(r=>r.overall).filter(x=>x!=null),cm=F.filter(r=>r.c).length;
+  C={F,today,yest,wk,pwk,N,ovA:avg(ov),ovN:ov.length,cm};
+
+  $("kTotal").textContent=fmt(F.length);$("sTotal").textContent=RANGE==="all"?"all time":"in "+RL[RANGE]+" · "+fmt(ROWS.length)+" all time";
+  $("kToday").textContent=fmt(today);$("sToday").textContent="yesterday "+fmt(yest);
+  $("kWeek").textContent=fmt(wk);$("sWeek").textContent="previous 7 days "+fmt(pwk);
+  $("kNps").textContent=signed(N.score);$("kNps").style.color=N.score==null?"":N.score>=50?"var(--pro)":N.score>=0?"var(--pas)":"var(--det)";
+  $("sNps").textContent=N.n?fmt(N.n)+" answers":"no answers yet";
+  $("kOverall").textContent=C.ovA==null?"–":C.ovA.toFixed(2);$("sOverall").textContent=C.ovA==null?"no ratings yet":"out of 5 · "+fmt(C.ovN)+" ratings";
+  $("kCom").textContent=fmt(cm);$("sCom").textContent=F.length?pct(cm,F.length)+"% of submissions":"";
+
+  renderDaily();renderMix(N);renderItems(F);renderRoles(F);
+}
+
+function daily(){const t0=day0(),out=[];for(let i=29;i>=0;i--){const a=addD(t0,-i),b=addD(a,1);out.push({d:a,n:ROWS.filter(r=>between(r,a,b)).length})}return out}
+
+function renderDaily(){
+  const D=daily(),W=760,H=220,L=34,B=26,T=10,max=Math.max(4,...D.map(x=>x.n)),step=Math.ceil(max/4),top=step*4;
+  const bw=(W-L-6)/D.length,y=v=>T+(H-T-B)*(1-v/top);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Submissions per day, last 30 days">`;
+  for(let v=0;v<=top;v+=step)s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f4"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  D.forEach((x,i)=>{const X=L+i*bw+2,Y=y(x.n),isT=i===D.length-1;
+    s+=`<rect x="${X}" y="${Y}" width="${bw-4}" height="${Math.max(0,H-B-Y)}" rx="3" fill="${isT?"var(--red2)":"var(--red)"}" opacity="${x.n?1:.25}" data-t="${esc(dl(x.d))}|${x.n} submission${x.n===1?"":"s"}${isT?" (today, so far)":""}"/>`;
+    if(i%5===4||isT)s+=`<text x="${X+(bw-4)/2}" y="${H-8}" text-anchor="middle">${x.d.getDate()} ${x.d.toLocaleDateString("en-GB",{month:"short"})}</text>`;
+  });
+  $("daily").innerHTML=s+"</svg>";
+}
+
+function renderMix(N){
+  if(!N.n){$("mix").innerHTML='<div class="empty">No answers in this period</div>';return}
+  const seg=(n,c,l)=>n?`<div style="width:${n*100/N.n}%;background:${c}" data-t="${l}|${n} of ${N.n} answers (${pct(n,N.n)}%)">${pct(n,N.n)>=8?pct(n,N.n)+"%":""}</div>`:"";
+  $("mix").innerHTML=`<div class="big" style="color:${N.score>=50?"var(--pro)":N.score>=0?"var(--pas)":"var(--det)"}">${signed(N.score)}</div><div class="status">NPS, from ${fmt(N.n)} answers</div>
+  <div class="npsbar">${seg(N.d,"var(--det)","Detractors (0–6)")}${seg(N.pa,"var(--pas)","Passives (7–8)")}${seg(N.p,"var(--pro)","Promoters (9–10)")}</div>
+  <div class="leg"><div><i style="background:var(--det)"></i>Detractors (0–6)<span class="n">${fmt(N.d)} · ${pct(N.d,N.n)}%</span></div>
+  <div><i style="background:var(--pas)"></i>Passives (7–8)<span class="n">${fmt(N.pa)} · ${pct(N.pa,N.n)}%</span></div>
+  <div><i style="background:var(--pro)"></i>Promoters (9–10)<span class="n">${fmt(N.p)} · ${pct(N.p,N.n)}%</span></div></div>`;
+}
+
+const rc=v=>v>=4?"var(--pro)":v>=3?"var(--pas)":"var(--det)";
+function itemStats(F){return ITEMS.map(([k,l])=>{const v=F.map(r=>r[k]).filter(x=>x!=null);return{k,l,a:avg(v),n:v.length}})}
+function renderItems(F){
+  const S=itemStats(F);C.items=S;
+  $("items").innerHTML=S.map(s=>`<div class="it"><span>${esc(s.l)}</span><div class="track" data-t="${esc(s.l)}|Average ${f1(s.a)} out of 5 from ${s.n} rating${s.n===1?"":"s"}"><div style="width:${s.a?(s.a-1)*25:0}%;background:${s.a?rc(s.a):"transparent"}"></div></div><span class="v">${f1(s.a)} <small>n=${s.n}</small></span></div>`).join("");
+}
+
+function renderRoles(F){
+  const m={};F.forEach(r=>{const k=r.role||"Not given";(m[k]=m[k]||[]).push(r)});
+  const L=Object.entries(m).sort((a,b)=>b[1].length-a[1].length);C.roles=L;
+  if(!L.length){$("roles").innerHTML='<div class="empty">No submissions in this period</div>';return}
+  $("roles").innerHTML=`<table><tr><th>Role</th><th class="r">Count</th><th class="r">Share</th><th class="r"><span>NPS <span class="i" tabindex="0" data-k="rolenps">i</span></span></th></tr>`+
+    L.map(([k,a])=>`<tr><td>${esc(k)}</td><td class="r"><b>${fmt(a.length)}</b></td><td class="r">${pct(a.length,F.length)}%</td><td class="r">${signed(npsOf(a).score)}</td></tr>`).join("")+"</table>";
+}
+
+// ---------- info tooltips ----------
+const TIPS={
+  range:()=>["Period filter","Limits the submission count, NPS, overall rating, comments, recommend breakdown, part ratings and roles to submissions saved in this period. Today, Last 7 days and the daily chart always use fixed windows.",`Showing ${RL[RANGE]}: ${fmt(C.F.length)} of ${fmt(ROWS.length)} submissions.`],
+  total:()=>["Submissions","Number of survey forms saved in the selected period. Each Submit press is one row in the sheet; bot-trap entries are dropped before saving.",`${fmt(C.F.length)} in ${RL[RANGE]}; ${fmt(ROWS.length)} all time.`],
+  today:()=>["Today","Submissions saved since midnight today, by this computer's clock. Not affected by the period filter.",`${fmt(C.today)} today vs ${fmt(C.yest)} yesterday.`],
+  week:()=>["Last 7 days","Submissions saved in the last 7 days including today. Compared with the 7 days before that. Not affected by the period filter.",`${fmt(C.wk)} now vs ${fmt(C.pwk)} in the previous 7 days.`],
+  nps:()=>["Net Promoter Score","From question 1 (0–10). % promoters (9–10) minus % detractors (0–6). Passives (7–8) count toward the total only. Range −100 to +100. Green from +50, orange 0 to +49, red below 0.",C.N.n?`${pct(C.N.p,C.N.n)}% promoters − ${pct(C.N.d,C.N.n)}% detractors = ${signed(C.N.score)} (from ${fmt(C.N.n)} answers).`:"No answers in this period."],
+  overall:()=>["Overall experience","Average of the required “Overall experience” rating, 1 = Poor to 5 = Excellent, across submissions in the selected period.",C.ovN?`Average ${C.ovA.toFixed(2)} from ${fmt(C.ovN)} ratings.`:"No ratings in this period."],
+  comments:()=>["With comments","Submissions where at least one comment box (“data that looked wrong” or “what to improve”) was filled in. The comment text itself stays in the Google Sheet.",C.F.length?`${fmt(C.cm)} of ${fmt(C.F.length)} submissions (${pct(C.cm,C.F.length)}%).`:"No submissions in this period."],
+  daily:()=>{const D=daily(),pk=D.reduce((a,b)=>b.n>a.n?b:a,D[0]),tot=D.reduce((s,x)=>s+x.n,0);return["Submissions per day","Submissions saved each day over the last 30 days, including today so far (dark red bar). Days are by this computer's clock. Not affected by the period filter.",`${fmt(tot)} in 30 days, ${(tot/30).toFixed(1)} a day on average. Busiest: ${dl(pk.d)} with ${pk.n}.`]},
+  mix:()=>["Recommend (question 1)","Answers to “How likely are you to recommend Patient 360?” grouped as detractors (0–6), passives (7–8) and promoters (9–10). The big number is the NPS: % promoters minus % detractors.",C.N.n?`${fmt(C.N.d)} detractors, ${fmt(C.N.pa)} passives, ${fmt(C.N.p)} promoters in ${RL[RANGE]}.`:"No answers in this period."],
+  items:()=>{const S=(C.items||[]).filter(s=>s.a!=null).sort((a,b)=>b.a-a.a);return["Average rating per part","Average 1–5 score for each part of the experience in section 2. Only people who rated that part are counted (n); skipped parts are left out. Bar colour: green 4 or more, orange 3 to 3.99, red below 3.",S.length?`Highest: ${S[0].l} (${f1(S[0].a)}). Lowest: ${S[S.length-1].l} (${f1(S[S.length-1].a)}).`:"No ratings in this period."]},
+  roles:()=>["By role","Submissions grouped by the role chosen in section 3. “Not given” means the role was left blank. Share is the role's percentage of all submissions in the period.",C.roles&&C.roles.length?`Most answers from ${C.roles[0][0]}: ${fmt(C.roles[0][1].length)} (${pct(C.roles[0][1].length,C.F.length)}%).`:"No submissions in this period."],
+  rolenps:()=>["NPS by role","Net Promoter Score for that role's answers only: % promoters (9–10) minus % detractors (0–6). Small groups swing a lot.",C.roles&&C.roles.length?C.roles.slice(0,3).map(([k,a])=>`${k}: ${signed(npsOf(a).score)} (n=${a.length})`).join(" · "):"No submissions in this period."]
+};
+const tip=$("tip");
+function showTip(el,x,y){
+  let h;if(el.dataset.k){const[t,b,n]=TIPS[el.dataset.k]();h=`<b>${esc(t)}</b>${esc(b)}<div class="now">Right now: ${esc(n)}</div>`}
+  else{const[t,b]=el.dataset.t.split("|");h=`<b>${t}</b>${b}`}
+  tip.innerHTML=h;tip.style.display="block";
+  const w=tip.offsetWidth,hh=tip.offsetHeight;let L=x+14,T=y+14;
+  if(L+w>innerWidth-8)L=x-w-14;if(L<8)L=8;if(T+hh>innerHeight-8)T=y-hh-14;if(T<8)T=8;
+  tip.style.left=L+"px";tip.style.top=T+"px";
+}
+const tgt=e=>e.target.closest&&e.target.closest("[data-k],[data-t]");
+document.addEventListener("mouseover",e=>{const el=tgt(e);if(el)showTip(el,e.clientX,e.clientY)});
+document.addEventListener("mousemove",e=>{const el=tgt(e);if(el)showTip(el,e.clientX,e.clientY);else tip.style.display="none"});
+document.addEventListener("focusin",e=>{const el=tgt(e);if(el){const r=el.getBoundingClientRect();showTip(el,r.right,r.bottom)}});
+document.addEventListener("focusout",()=>tip.style.display="none");
+document.addEventListener("scroll",()=>tip.style.display="none",true);
+
+// ---------- data ----------
+function sample(){ // demo data shown until APPS_SCRIPT_URL is set
+  let s=360;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,out=[],t0=day0();
+  for(let i=29;i>=0;i--){const n=Math.floor(rnd()*(i<10?9:6));for(let j=0;j<n;j++){
+    const t=addD(t0,-i);t.setHours(8+Math.floor(rnd()*11),Math.floor(rnd()*60));if(t>new Date())continue;
+    const q=rnd(),nps=q<.18?Math.floor(rnd()*7):q<.45?7+Math.floor(rnd()*2):9+Math.floor(rnd()*2),base=nps>=9?4.3:nps>=7?3.6:2.6;
+    const a=[t.toISOString(),nps];ITEMS.forEach(([k],ix)=>a.push(ix&&rnd()<.15?null:Math.max(1,Math.min(5,Math.round(base+(rnd()-.5)*2)))));
+    a.push(rnd()<.12?"":ROLES[Math.floor(rnd()*ROLES.length)],rnd()<.35?1:0);out.push(a)}}
+  return out.map(rowOf);
+}
+const status=t=>$("status").textContent=t;
+function stamp(){status((SAMPLE?"Sample data · ":"Updated ")+LAST.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}
+function showKey(msg){$("dash").style.display="none";$("keybox").style.display="block";$("keyerr").textContent=msg||"";$("forget").style.display="none";$("keyin").focus()}
+
+async function load(){
+  if(!/^https:\/\/script\.google\.com\//.test(APPS_SCRIPT_URL)){
+    SAMPLE=true;ROWS=sample();LAST=new Date();
+    const b=$("banner");b.style.display="block";b.innerHTML="<b>Sample data.</b> These numbers are made up so you can see the layout. Paste your Apps Script web app URL into <code>APPS_SCRIPT_URL</code> in admin.html to show real submissions.";
+    $("dash").style.display="block";render();stamp();return;
+  }
+  const key=localStorage.getItem("p360AdminKey");if(!key){showKey();return}
+  status("Loading…");
+  try{
+    const r=await fetch(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"stats",key})});
+    const j=await r.json();
+    if(j.error==="unauthorized"){localStorage.removeItem("p360AdminKey");showKey("That key was not accepted.");status("");return}
+    if(!Array.isArray(j.rows))throw new Error(j.error||"bad reply");
+    ROWS=j.rows.map(rowOf);LAST=new Date();
+    $("keybox").style.display="none";$("dash").style.display="block";$("forget").style.display="";render();stamp();
+  }catch(e){status("Could not load – check the connection or the Apps Script deployment.")}
+}
+
+$("keyform").onsubmit=e=>{e.preventDefault();const v=$("keyin").value.trim();if(!v)return;localStorage.setItem("p360AdminKey",v);$("keyin").value="";load()};
+$("forget").onclick=()=>{localStorage.removeItem("p360AdminKey");ROWS=[];showKey()};
+$("refresh").onclick=load;
+$("range").onclick=e=>{const b=e.target.closest("button");if(!b)return;RANGE=b.dataset.r;[...$("range").children].forEach(x=>x.classList.toggle("on",x===b));if(ROWS.length||SAMPLE)render()};
+setInterval(()=>{if(!document.hidden&&$("dash").style.display!=="none")load()},120000);
+load();
+</script></body></html>
